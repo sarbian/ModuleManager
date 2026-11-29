@@ -73,7 +73,7 @@ jobs:
           ref: ${{ inputs.branch }}
 
       - name: Download the build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ModuleManager-${{ inputs.version-string }}
           path: package
