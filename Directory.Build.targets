@@ -1,0 +1,23 @@
+<Project>
+
+  <!--
+      .NET Framework 4.7.1 reference assemblies from NuGet, so the net471 projects build with the
+      .NET SDK on Linux and macOS (and on Windows without the 4.7.1 Developer Pack).
+  -->
+  <ItemGroup Condition=" '$(TargetFramework)' == 'net471' ">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net471" Version="1.0.3">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!--
+      Honor ReferencePath as an assembly search path, so the bare <Reference Include="Assembly-CSharp"/>
+      etc. resolve to KSP's assemblies: CI passes -p:ReferencePath=<KSPLibs>/KSP_x64_Data/Managed, a
+      local build gets it from its .csproj.user. SDK-style projects do not search ReferencePath the
+      way the legacy targets did.
+  -->
+  <PropertyGroup Condition=" '$(ReferencePath)' != '' ">
+    <AssemblySearchPaths>$(AssemblySearchPaths);$(ReferencePath)</AssemblySearchPaths>
+  </PropertyGroup>
+
+</Project>

@@ -1,218 +1,44 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion>10.0.0</ProductVersion>
-    <SchemaVersion>2.0</SchemaVersion>
-    <ProjectGuid>{02C8E3AF-69F9-4102-AB60-DD6DE60662D3}</ProjectGuid>
-    <OutputType>Library</OutputType>
+    <TargetFramework>net471</TargetFramework>
     <RootNamespace>ModuleManager</RootNamespace>
     <AssemblyName>ModuleManager</AssemblyName>
-    <TargetFrameworkVersion>v4.7.1</TargetFrameworkVersion>
-    <TargetFrameworkProfile />
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>True</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>False</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <ConsolePause>False</ConsolePause>
-    <LangVersion>default</LangVersion>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>none</DebugType>
-    <Optimize>True</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <ConsolePause>False</ConsolePause>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup>
+    <ProjectGuid>{02C8E3AF-69F9-4102-AB60-DD6DE60662D3}</ProjectGuid>
     <LangVersion>8.0</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="Cats\CatAnimator.cs" />
-    <Compile Include="Cats\CatManager.cs" />
-    <Compile Include="Cats\CatMover.cs" />
-    <Compile Include="Cats\CatOrbiter.cs" />
-    <Compile Include="Collections\ArrayEnumerator.cs" />
-    <Compile Include="Collections\ImmutableStack.cs" />
-    <Compile Include="Collections\KeyValueCache.cs" />
-    <Compile Include="Collections\MessageQueue.cs" />
-    <Compile Include="Command.cs" />
-    <Compile Include="CommandParser.cs" />
-    <Compile Include="Extensions\ByteArrayExtensions.cs" />
-    <Compile Include="Extensions\ConfigNodeExtensions.cs" />
-    <Compile Include="Extensions\IBasicLoggerExtensions.cs" />
-    <Compile Include="Extensions\NodeStackExtensions.cs" />
-    <Compile Include="Extensions\StringExtensions.cs" />
-    <Compile Include="Extensions\UrlConfigExtensions.cs" />
-    <Compile Include="Extensions\UrlDirExtensions.cs" />
-    <Compile Include="Extensions\UrlFileExtensions.cs" />
-    <Compile Include="FatalErrorHandler.cs" />
-    <Compile Include="FilePathRepository.cs" />
-    <Compile Include="Fix16.cs" />
-    <Compile Include="Logging\IBasicLogger.cs" />
-    <Compile Include="Logging\ILogMessage.cs" />
-    <Compile Include="Logging\LogMessage.cs" />
-    <Compile Include="Logging\LogSplitter.cs" />
-    <Compile Include="Logging\PrefixLogger.cs" />
-    <Compile Include="Logging\QueueLogger.cs" />
-    <Compile Include="Logging\QueueLogRunner.cs" />
-    <Compile Include="Logging\StreamLogger.cs" />
-    <Compile Include="Logging\UnityLogger.cs" />
-    <Compile Include="MMPatchLoader.cs" />
-    <Compile Include="MMPatchRunner.cs" />
-    <Compile Include="ModuleManager.cs" />
-    <Compile Include="ModListGenerator.cs" />
-    <Compile Include="PostPatchLoader.cs" />
-    <Compile Include="ModuleManagerTestRunner.cs" />
-    <Compile Include="NeedsChecker.cs" />
-    <Compile Include="NodeMatcher.cs" />
-    <Compile Include="Operator.cs" />
-    <Compile Include="OperatorParser.cs" />
-    <Compile Include="Pass.cs" />
-    <Compile Include="PatchApplier.cs" />
-    <Compile Include="PatchTypeIndex.cs" />
-    <Compile Include="ConfigFileHasher.cs" />
-    <Compile Include="ConfigNodeWriter.cs" />
-    <Compile Include="PatchContext.cs" />
-    <Compile Include="Patches\CopyPatch.cs" />
-    <Compile Include="Patches\DeletePatch.cs" />
-    <Compile Include="Patches\EditPatch.cs" />
-    <Compile Include="Patches\InsertPatch.cs" />
-    <Compile Include="Patches\IPatch.cs" />
-    <Compile Include="Patches\PassSpecifiers\AfterPassSpecifier.cs" />
-    <Compile Include="Patches\PassSpecifiers\BeforePassSpecifier.cs" />
-    <Compile Include="Patches\PassSpecifiers\FinalPassSpecifier.cs" />
-    <Compile Include="Patches\PassSpecifiers\FirstPassSpecifier.cs" />
-    <Compile Include="Patches\PassSpecifiers\ForPassSpecifier.cs" />
-    <Compile Include="Patches\PassSpecifiers\InsertPassSpecifier.cs" />
-    <Compile Include="Patches\PassSpecifiers\IPassSpecifier.cs" />
-    <Compile Include="Patches\PassSpecifiers\LegacyPassSpecifier.cs" />
-    <Compile Include="Patches\PassSpecifiers\LastPassSpecifier.cs" />
-    <Compile Include="Patches\PatchCompiler.cs" />
-    <Compile Include="Patches\ProtoPatch.cs" />
-    <Compile Include="Patches\ProtoPatchBuilder.cs" />
-    <Compile Include="PatchExtractor.cs" />
-    <Compile Include="PatchList.cs" />
-    <Compile Include="Progress\ProgressCounter.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Properties\Resources.Designer.cs" />
-    <Compile Include="Progress\IPatchProgress.cs" />
-    <Compile Include="Progress\PatchProgress.cs" />
-    <Compile Include="ProtoUrlConfig.cs" />
-    <Compile Include="Tags\Tag.cs" />
-    <Compile Include="Tags\TagList.cs" />
-    <Compile Include="Tags\TagListParser.cs" />
-    <Compile Include="Threading\ITaskStatus.cs" />
-    <Compile Include="Threading\TaskStatus.cs" />
-    <Compile Include="Threading\TaskStatusWrapper.cs" />
-    <Compile Include="ExceptionIntercept\InterceptLogHandler.cs" />
-    <Compile Include="Utils\Counter.cs" />
-    <Compile Include="Utils\FileUtils.cs" />
-    <Compile Include="CustomConfigsManager.cs" />
-    <Compile Include="Threading\BackgroundTask.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <Reference Include="Assembly-CSharp, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="KSPAssets, Version=1.3.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.Core">
-    </Reference>
-    <Reference Include="UnityEngine, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="UnityEngine.ImageConversionModule, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="UnityEngine.InputLegacyModule, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="UnityEngine.Physics2DModule, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="UnityEngine.TextRenderingModule, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="UnityEngine.UI, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="UnityEngine.UIModule, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <Private>False</Private>
-    </Reference>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="Properties\Resources.resx" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="packages.config" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Properties\cat-1.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Properties\cat-10.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Properties\cat-11.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Properties\cat-12.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Properties\cat-2.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Properties\cat-3.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Properties\cat-4.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Properties\cat-5.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Properties\cat-6.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Properties\cat-7.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Properties\cat-8.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Properties\cat-9.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Properties\rainbow2.png" />
-  </ItemGroup>
-  <ItemGroup />
-  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
-  <PropertyGroup>
-    <PostBuildEvent>sh -c "TARGET_PATH='$(TargetPath)' TARGET_DIR='$(TargetDir)' TARGET_NAME='$(TargetName)' sh '$(ProjectDir)/copy_build.sh'"</PostBuildEvent>
+
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <DebugType>full</DebugType>
   </PropertyGroup>
+
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <!-- KSP's assemblies, found through ReferencePath (see Directory.Build.targets). Never copied to the output. -->
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" Private="false" />
+    <Reference Include="KSPAssets" Private="false" />
+    <Reference Include="UnityEngine" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" Private="false" />
+    <Reference Include="UnityEngine.ImageConversionModule" Private="false" />
+    <Reference Include="UnityEngine.InputLegacyModule" Private="false" />
+    <Reference Include="UnityEngine.Physics2DModule" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" Private="false" />
+    <Reference Include="UnityEngine.UI" Private="false" />
+    <Reference Include="UnityEngine.UIModule" Private="false" />
+  </ItemGroup>
+
+  <!--
+      Copies the build into $KSPDIR/GameData when it is set (see copy_build.sh).
+      CI turns it off with -p:CopyBuild=false.
+  -->
+  <Target Name="CopyBuild" AfterTargets="Build" Condition=" '$(CopyBuild)' != 'false' ">
+    <Exec Command="sh -c &quot;TARGET_PATH='$(TargetPath)' TARGET_DIR='$(TargetDir)' TARGET_NAME='$(TargetName)' sh '$(ProjectDir)/copy_build.sh'&quot;" />
+  </Target>
+
 </Project>
