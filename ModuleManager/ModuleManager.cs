@@ -12,6 +12,7 @@ using Debug = UnityEngine.Debug;
 using ModuleManager.Cats;
 using ModuleManager.Extensions;
 using ModuleManager.Logging;
+using ModuleManager.Rovers;
 using ModuleManager.UnityLogHandle;
 
 namespace ModuleManager
@@ -29,8 +30,7 @@ namespace ModuleManager
         //private Texture2D tex;
         //private Texture2D tex2;
 
-        private bool nyan = false;
-        private bool nCats = false;
+        private LoadingModes modes;
         public static bool dumpPostPatch = false;
         public static bool DontCopyLogs { get; private set; } = false;
 
@@ -141,13 +141,7 @@ namespace ModuleManager
                 }
             }
 
-            bool foolsDay = (DateTime.Now.Month == 4 && DateTime.Now.Day == 1);
-            bool catDay = (DateTime.Now.Month == 2 && DateTime.Now.Day == 22);
-            nyan = foolsDay
-                || Environment.GetCommandLineArgs().Contains("-nyan-nyan");
-
-            nCats = catDay
-                || Environment.GetCommandLineArgs().Contains("-ncats");
+            modes = RoverSchedule.Modes(DateTime.Now, Environment.GetCommandLineArgs());
 
             dumpPostPatch = Environment.GetCommandLineArgs().Contains("-mm-dump");
 
@@ -163,9 +157,9 @@ namespace ModuleManager
         [SuppressMessage("Code Quality", "IDE0051", Justification = "Called by Unity")]
         private void Start()
         {
-            if (nCats)
+            if (modes.NCats)
                 CatManager.LaunchCats();
-            else if (nyan)
+            else if (modes.Nyan)
                 CatManager.LaunchCat();
 
             Canvas canvas = LoadingScreen.Instance.GetComponentInChildren<Canvas>();
