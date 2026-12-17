@@ -153,6 +153,8 @@ namespace ModuleManager
         private TextMeshProUGUI status;
         private TextMeshProUGUI errors;
         private TextMeshProUGUI warning;
+        private TextMeshProUGUI tip;
+        private string tipText;
         private Canvas canvas;
 
         /// <summary>Top of MM's loading-screen text, in screen pixels from the bottom. Updated every frame.</summary>
@@ -163,7 +165,7 @@ namespace ModuleManager
             if (canvas == null)
                 return;
             Vector3 top = canvas.transform.TransformPoint(new Vector3(0, offsetY));
-            foreach (TextMeshProUGUI text in new[] { warning, status, errors })
+            foreach (TextMeshProUGUI text in new[] { warning, status, errors, tip })
             {
                 if (text != null && text.text.Length > 0)
                 {
@@ -190,6 +192,13 @@ namespace ModuleManager
             errors = CreateTextObject(canvas, "MMErrors");
             warning = CreateTextObject(canvas, "MMWarning");
             warning.text = "";
+
+            if (RetooledTip.Applies(Versioning.version_major, Versioning.version_minor))
+            {
+                tip = CreateTextObject(canvas, "MMTip");
+                tip.text = "";
+                tipText = RetooledTip.Pick(new System.Random());
+            }
 
             // A fun extra: nothing in it may keep MM's own loading text from showing
             try
@@ -335,6 +344,14 @@ namespace ModuleManager
                     h = errors.text.Length > 0 ? errors.textBounds.size.y : 0;
                     offsetY += h;
                     errors.transform.localPosition = new Vector3(0, offsetY);
+                }
+
+                if (tip)
+                {
+                    tip.text = RetooledTip.ShowNow(totalTime.Elapsed) ? tipText : "";
+                    h = tip.text.Length > 0 ? tip.textBounds.size.y : 0;
+                    offsetY += h;
+                    tip.transform.localPosition = new Vector3(0, offsetY);
                 }
             }
 
