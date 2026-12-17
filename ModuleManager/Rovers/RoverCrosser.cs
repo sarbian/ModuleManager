@@ -21,6 +21,8 @@ namespace ModuleManager.Rovers
         [SuppressMessage("CodeQuality", "IDE0051", Justification = "Called by Unity")]
         private void Update()
         {
+            if (UIMainCamera.Camera == null)
+                return;
             int scale = RoverManager.Scale;
             float width = RoverManager.Width * scale;
             float height = RoverManager.Height * scale;

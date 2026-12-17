@@ -186,15 +186,23 @@ namespace ModuleManager
 
             canvas = LoadingScreen.Instance.GetComponentInChildren<Canvas>();
 
-            if (modes.NRovers)
-                RoverManager.LaunchRovers();
-            if (modes.Crossing)
-                RoverManager.LaunchCrossing();
-
             status = CreateTextObject(canvas, "MMStatus");
             errors = CreateTextObject(canvas, "MMErrors");
             warning = CreateTextObject(canvas, "MMWarning");
             warning.text = "";
+
+            // A fun extra: nothing in it may keep MM's own loading text from showing
+            try
+            {
+                if (modes.NRovers)
+                    RoverManager.LaunchRovers();
+                if (modes.Crossing)
+                    RoverManager.LaunchCrossing();
+            }
+            catch (Exception e)
+            {
+                Log("Rover animation failed: " + e);
+            }
 
             //if (Versioning.version_major == 1 && Versioning.version_minor == 0 && Versioning.Revision == 5 && Versioning.BuildID == 1024)
             //{
