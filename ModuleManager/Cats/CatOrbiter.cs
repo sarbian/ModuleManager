@@ -21,6 +21,9 @@ namespace ModuleManager.Cats
         private Vector2d force;
         private float scale = 1;
 
+        /// <summary>A planet keeps its north up; the cats and rovers turn to face where they fly.</summary>
+        public bool Upright;
+
         private const double G = 6.67408E-11;
 
         public double Mass
@@ -143,6 +146,8 @@ namespace ModuleManager.Cats
 
             rb.MovePosition(new Vector2((float)pos.x, (float)pos.y));
 
+            if (Upright)
+                return;
             double angle = Math.Atan2(vel.y, vel.x) * Mathf.Rad2Deg;
             rb.MoveRotation((float)angle);
         }

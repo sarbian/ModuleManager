@@ -122,7 +122,33 @@ namespace ModuleManager.Rovers
             return dustTexture;
         }
 
-        /// <summary>-nrovers: the cat swarm, flown by rovers that leave dust.</summary>
+        private const int MarsSize = 48;
+
+        private static Sprite marsSprite;
+
+        /// <summary>A still Mars, at the same pixel scale as the rovers.</summary>
+        private static GameObject MakeMars()
+        {
+            Init();
+            if (marsSprite == null)
+            {
+                Texture2D tex = new Texture2D(MarsSize, MarsSize, TextureFormat.ARGB32, false);
+                tex.LoadImage(Properties.Resources.mars);
+                tex.filterMode = FilterMode.Point;
+                tex.wrapMode = TextureWrapMode.Clamp;
+                tex.Apply();
+                marsSprite = Sprite.Create(tex, new Rect(0, 0, MarsSize, MarsSize), new Vector2(0.5f, 0.5f));
+                marsSprite.name = "mars";
+            }
+
+            GameObject mars = new GameObject("Mars");
+            mars.AddComponent<SpriteRenderer>().sprite = marsSprite;
+            mars.layer = LayerMask.NameToLayer("UI");
+            mars.transform.localScale = marsSprite.pixelsPerUnit * Scale * worldPerPixel * Vector3.one;
+            return mars;
+        }
+
+        /// <summary>-nrovers: the cat swarm around Mars, flown by rovers that leave dust.</summary>
         public static void LaunchRovers()
         {
             CatManager.LaunchSwarm(() =>
@@ -130,7 +156,7 @@ namespace ModuleManager.Rovers
                 GameObject rover = MakeRover("Rover");
                 AddDust(rover);
                 return rover;
-            });
+            }, MakeMars);
         }
 
         /// <summary>Opportunity day: one rover drives across the bottom of the screen, above MM's text.</summary>

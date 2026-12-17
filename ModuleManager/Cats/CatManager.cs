@@ -23,13 +23,17 @@ namespace ModuleManager.Cats
             LaunchSwarm(() => LaunchCat(scale));
         }
 
-        /// <summary>A sun, 6 to 9 planets orbiting it, and 0 to 3 moons around each planet, all made by <paramref name="make"/>.</summary>
-        public static void LaunchSwarm(Func<GameObject> make)
+        /// <summary>
+        /// A sun, 6 to 9 planets orbiting it, and 0 to 3 moons around each planet, all made by <paramref name="make"/>.
+        /// With <paramref name="makeUprightSun"/>, the sun is made by it instead and doesn't turn as it moves.
+        /// </summary>
+        public static void LaunchSwarm(Func<GameObject> make, Func<GameObject> makeUprightSun = null)
         {
             Physics2D.gravity = Vector2.zero;
 
-            GameObject catSun = make();
+            GameObject catSun = (makeUprightSun ?? make)();
             CatOrbiter catSunOrbiter = catSun.AddComponent<CatOrbiter>();
+            catSunOrbiter.Upright = makeUprightSun != null;
             catSunOrbiter.Init(null, 0);
 
             int cats = UnityEngine.Random.Range(6, 10);
