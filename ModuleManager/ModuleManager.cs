@@ -208,6 +208,8 @@ namespace ModuleManager
                     RoverManager.LaunchRovers();
                 if (modes.Crossing)
                     RoverManager.LaunchCrossing();
+                if (modes.AnyAnimation)
+                    CreateAnimationCredit(canvas);
             }
             catch (Exception e)
             {
@@ -251,6 +253,18 @@ namespace ModuleManager
             statusGameObject.transform.SetParent(canvas.transform);
 
             return text;
+        }
+
+        /// <summary>"Animation by ModuleManager" in the loading screen's lower left corner, while one of MM's animations runs.</summary>
+        private void CreateAnimationCredit(Canvas canvas)
+        {
+            TextMeshProUGUI credit = CreateTextObject(canvas, "MMAnimationCredit");
+            credit.text = "Animation by\nModuleManager";
+            credit.alignment = TextAlignmentOptions.BottomLeft;
+            credit.rectTransform.anchorMin = Vector2.zero;
+            credit.rectTransform.anchorMax = Vector2.zero;
+            credit.rectTransform.pivot = Vector2.zero;
+            credit.rectTransform.anchoredPosition = new Vector2(10, 10);
         }
 
         // Unsubscribe from events when the behavior dies

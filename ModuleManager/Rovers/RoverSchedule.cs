@@ -11,6 +11,8 @@ namespace ModuleManager.Rovers
         public readonly bool NRovers;
         public readonly bool Crossing;
 
+        public bool AnyAnimation => Nyan || NCats || NRovers || Crossing;
+
         public LoadingModes(bool nyan, bool nCats, bool nRovers, bool crossing)
         {
             Nyan = nyan;

@@ -19,6 +19,22 @@ namespace ModuleManagerTests.Rovers
             Assert.False(modes.NRovers);
         }
 
+        [Theory]
+        [InlineData("-nyan-nyan")]
+        [InlineData("-ncats")]
+        [InlineData("-nrovers")]
+        [InlineData("-opportunity")]
+        public void AnyAnimation_WithEachSwitch(string arg)
+        {
+            Assert.True(RoverSchedule.Modes(OrdinaryDay, new[] { arg }).AnyAnimation);
+        }
+
+        [Fact]
+        public void AnyAnimation_FalseOnAnOrdinaryDay()
+        {
+            Assert.False(RoverSchedule.Modes(OrdinaryDay, NoArgs).AnyAnimation);
+        }
+
         [Fact]
         public void OpportunitySwitch_StartsTheCrossingOnAnyDay()
         {
