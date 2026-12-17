@@ -126,7 +126,7 @@ namespace ModuleManager.Cats
         internal const float TrailTime = 2;
 
         /// <summary>
-        /// The rainbow keeps its full width and colour for the first 35 % of its length,
+        /// The rainbow keeps its full colour for the first 65 % of its length and its full width for 75 %,
         /// then fades to nothing and narrows to a rounded point, so its end never shows as a cut.
         /// Call it again after changing <see cref="TrailRenderer.startWidth"/>.
         /// </summary>
@@ -135,10 +135,10 @@ namespace ModuleManager.Cats
             float width = trail.startWidth;
             trail.colorGradient = new Gradient
             {
-                alphaKeys = new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.35f), new GradientAlphaKey(0, 1) },
+                alphaKeys = new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.65f), new GradientAlphaKey(0, 1) },
                 colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
             };
-            trail.widthCurve = new AnimationCurve(new Keyframe(0, width), new Keyframe(0.4f, width), new Keyframe(1, width * 0.15f));
+            trail.widthCurve = new AnimationCurve(new Keyframe(0, width), new Keyframe(0.75f, width), new Keyframe(1, width * 0.15f));
             trail.numCapVertices = 4;
             trail.numCornerVertices = 2;
         }
@@ -175,13 +175,13 @@ namespace ModuleManager.Cats
 
             ParticleSystem.SizeOverLifetimeModule size = sparkles.sizeOverLifetime;
             size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, 0.2f), new Keyframe(0.65f, 1), new Keyframe(1, 0)));
+            size.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, 0.2f), new Keyframe(0.75f, 1), new Keyframe(1, 0)));
 
             ParticleSystem.ColorOverLifetimeModule fade = sparkles.colorOverLifetime;
             fade.enabled = true;
             fade.color = new Gradient
             {
-                alphaKeys = new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.45f), new GradientAlphaKey(1, 0.75f), new GradientAlphaKey(0, 1) },
+                alphaKeys = new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.55f), new GradientAlphaKey(1, 0.85f), new GradientAlphaKey(0, 1) },
                 colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
             };
 
