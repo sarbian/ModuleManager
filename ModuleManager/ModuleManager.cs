@@ -363,8 +363,10 @@ namespace ModuleManager
 
                 if (tip)
                 {
-                    tip.text = RetooledTip.ShowNow(totalTime.Elapsed) ? tipText : "";
-                    h = tip.text.Length > 0 ? tip.textBounds.size.y : 0;
+                    // The tip holds its place from the start, hidden until it shows, so the rover above it doesn't jump
+                    tip.text = tipText;
+                    tip.alpha = RetooledTip.ShowNow(totalTime.Elapsed) ? 1 : 0;
+                    h = tip.textBounds.size.y;
                     offsetY += h;
                     tip.transform.localPosition = new Vector3(0, offsetY);
                 }
