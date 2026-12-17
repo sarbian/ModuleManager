@@ -153,6 +153,28 @@ namespace ModuleManager
         private TextMeshProUGUI status;
         private TextMeshProUGUI errors;
         private TextMeshProUGUI warning;
+        private Canvas canvas;
+
+        /// <summary>Top of MM's loading-screen text, in screen pixels from the bottom. Updated every frame.</summary>
+        public static float TextTopScreenY { get; private set; }
+
+        private void UpdateTextTop(float offsetY)
+        {
+            if (canvas == null)
+                return;
+            Vector3 top = canvas.transform.TransformPoint(new Vector3(0, offsetY));
+            foreach (TextMeshProUGUI text in new[] { warning, status, errors })
+            {
+                if (text != null && text.text.Length > 0)
+                {
+                    Vector3 textTop = text.transform.TransformPoint(new Vector3(0, text.textBounds.max.y));
+                    if (textTop.y > top.y)
+                        top = textTop;
+                }
+            }
+            Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            TextTopScreenY = RectTransformUtility.WorldToScreenPoint(camera, top).y;
+        }
 
         [SuppressMessage("Code Quality", "IDE0051", Justification = "Called by Unity")]
         private void Start()
@@ -162,7 +184,10 @@ namespace ModuleManager
             else if (modes.Nyan)
                 CatManager.LaunchCat();
 
-            Canvas canvas = LoadingScreen.Instance.GetComponentInChildren<Canvas>();
+            canvas = LoadingScreen.Instance.GetComponentInChildren<Canvas>();
+
+            if (modes.Crossing)
+                RoverManager.LaunchCrossing();
 
             status = CreateTextObject(canvas, "MMStatus");
             errors = CreateTextObject(canvas, "MMErrors");
@@ -302,6 +327,8 @@ namespace ModuleManager
                     errors.transform.localPosition = new Vector3(0, offsetY);
                 }
             }
+
+            UpdateTextTop(offsetY);
         }
 
         #region GUI stuff.
