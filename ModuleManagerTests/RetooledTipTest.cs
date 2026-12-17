@@ -12,7 +12,13 @@ namespace ModuleManagerTests
         [InlineData(1, 12)]
         public void Applies_BeforeKsp113(int major, int minor)
         {
-            Assert.True(RetooledTip.Applies(major, minor));
+            Assert.True(RetooledTip.Applies(major, minor, new[] { "KSP_x64.exe", "-ncats" }));
+        }
+
+        [Fact]
+        public void DoesNotApply_WithILikeItSlow()
+        {
+            Assert.False(RetooledTip.Applies(1, 12, new[] { "KSP_x64.exe", "-ilikeitslow" }));
         }
 
         [Theory]
@@ -21,7 +27,7 @@ namespace ModuleManagerTests
         [InlineData(2, 0)]
         public void DoesNotApply_FromKsp113(int major, int minor)
         {
-            Assert.False(RetooledTip.Applies(major, minor));
+            Assert.False(RetooledTip.Applies(major, minor, new[] { "KSP_x64.exe" }));
         }
 
         [Fact]

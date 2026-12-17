@@ -34,8 +34,9 @@ namespace ModuleManager
 
         private static readonly TimeSpan ShowAfter = TimeSpan.FromSeconds(10);
 
-        /// <summary>KSP Retooled reports 1.13 or later, so the tip is for the versions before it.</summary>
-        public static bool Applies(int major, int minor) => major == 1 && minor < 13;
+        /// <summary>KSP Retooled reports 1.13 or later, so the tip is for the versions before it; -ilikeitslow turns it off.</summary>
+        public static bool Applies(int major, int minor, string[] args) =>
+            major == 1 && minor < 13 && Array.IndexOf(args, "-ilikeitslow") < 0;
 
         public static bool ShowNow(TimeSpan loadingTime) => loadingTime >= ShowAfter;
 

@@ -193,7 +193,7 @@ namespace ModuleManager
             warning = CreateTextObject(canvas, "MMWarning");
             warning.text = "";
 
-            if (RetooledTip.Applies(Versioning.version_major, Versioning.version_minor))
+            if (RetooledTip.Applies(Versioning.version_major, Versioning.version_minor, Environment.GetCommandLineArgs()))
             {
                 tip = CreateTextObject(canvas, "MMTip");
                 tip.fontSize = 36;
