@@ -109,18 +109,131 @@ namespace ModuleManager.Cats
 
             Debug.Log("material = " + trail.material);
             trail.material.mainTexture = rainbow;
-            trail.time = 1.5f;
+            trail.time = TrailTime;
             trail.startWidth = 0.6f * scale * rainbow.height;
-
-            trail.endColor = Color.white.A(0.1f);
-            trail.colorGradient = new Gradient {alphaKeys = new GradientAlphaKey[3] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.75f), new GradientAlphaKey(0.2f, 1)  }};
+            ShapeTrail(trail);
             trail.Clear();
             cat.layer = LayerMask.NameToLayer("UI");
 
             catAnimator.frames = catFrames;
 
             cat.transform.localScale = 70 * scale * Vector3.one;
+            AddSparkles(cat, 0.7f * scale);
             return cat;
+        }
+
+        /// <summary>How long a point of the rainbow stays, in seconds.</summary>
+        internal const float TrailTime = 2;
+
+        /// <summary>
+        /// The rainbow keeps its full width and colour for the first 35 % of its length,
+        /// then fades to nothing and narrows to a rounded point, so its end never shows as a cut.
+        /// Call it again after changing <see cref="TrailRenderer.startWidth"/>.
+        /// </summary>
+        internal static void ShapeTrail(TrailRenderer trail)
+        {
+            float width = trail.startWidth;
+            trail.colorGradient = new Gradient
+            {
+                alphaKeys = new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.35f), new GradientAlphaKey(0, 1) },
+                colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+            };
+            trail.widthCurve = new AnimationCurve(new Keyframe(0, width), new Keyframe(0.4f, width), new Keyframe(1, width * 0.15f));
+            trail.numCapVertices = 4;
+            trail.numCornerVertices = 2;
+        }
+
+        /// <summary>
+        /// Star sparkles shed from the back of the cat. They stay where they are shed and shine brightest
+        /// late in their life, so the rainbow breaks up into stars where it fades out.
+        /// <paramref name="pixel"/> is the world size of one of the cat sprite's pixels.
+        /// </summary>
+        private static void AddSparkles(GameObject cat, float pixel)
+        {
+            ParticleSystem sparkles = cat.AddComponent<ParticleSystem>();
+            sparkles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            ParticleSystem.MainModule main = sparkles.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.scalingMode = ParticleSystemScalingMode.Shape;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.8f * TrailTime, 1.1f * TrailTime);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0, 6 * pixel);
+            main.startSize = new ParticleSystem.MinMaxCurve(5 * pixel, 9 * pixel);
+            main.startColor = new ParticleSystem.MinMaxGradient(SparkleColors()) { mode = ParticleSystemGradientMode.RandomColor };
+            main.gravityModifier = 0;
+            main.maxParticles = 100;
+
+            ParticleSystem.EmissionModule emission = sparkles.emission;
+            emission.rateOverTime = 14;
+
+            // In the cat sprite's own units (100 px per unit, centre pivot): across the rainbow's height, behind the cat
+            ParticleSystem.ShapeModule shape = sparkles.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.position = new Vector3(-0.2f, 0, 0);
+            shape.scale = new Vector3(0.1f, 0.3f, 0);
+            shape.randomDirectionAmount = 1;
+
+            ParticleSystem.SizeOverLifetimeModule size = sparkles.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, 0.2f), new Keyframe(0.65f, 1), new Keyframe(1, 0)));
+
+            ParticleSystem.ColorOverLifetimeModule fade = sparkles.colorOverLifetime;
+            fade.enabled = true;
+            fade.color = new Gradient
+            {
+                alphaKeys = new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.45f), new GradientAlphaKey(1, 0.75f), new GradientAlphaKey(0, 1) },
+                colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+            };
+
+            ParticleSystemRenderer renderer = cat.GetComponent<ParticleSystemRenderer>();
+            renderer.material = new Material(Shader.Find("Legacy Shaders/Particles/Alpha Blended")) { mainTexture = SparkleTexture() };
+            renderer.sortingOrder = 3;
+
+            sparkles.Play();
+        }
+
+        /// <summary>Two in five sparkles white, the rest one of the rainbow's colours.</summary>
+        private static Gradient SparkleColors() => new Gradient
+        {
+            mode = GradientMode.Fixed,
+            colorKeys = new[]
+            {
+                new GradientColorKey(Color.white, 0.4f),
+                new GradientColorKey(new Color32(255, 70, 70, 255), 0.5f),
+                new GradientColorKey(new Color32(255, 165, 40, 255), 0.6f),
+                new GradientColorKey(new Color32(255, 240, 60, 255), 0.7f),
+                new GradientColorKey(new Color32(80, 240, 60, 255), 0.8f),
+                new GradientColorKey(new Color32(60, 170, 255, 255), 0.9f),
+                new GradientColorKey(new Color32(130, 80, 255, 255), 1),
+            },
+            alphaKeys = new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 1) },
+        };
+
+        private static Texture2D sparkleTexture;
+
+        /// <summary>A 7 x 7 pixel-art four-pointed star, white, for the particles to tint.</summary>
+        private static Texture2D SparkleTexture()
+        {
+            if (sparkleTexture != null)
+                return sparkleTexture;
+            string[] rows =
+            {
+                "...#...",
+                "...#...",
+                "..###..",
+                "#######",
+                "..###..",
+                "...#...",
+                "...#...",
+            };
+            sparkleTexture = new Texture2D(7, 7, TextureFormat.ARGB32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            Color32[] pixels = new Color32[49];
+            for (int y = 0; y < 7; y++)
+                for (int x = 0; x < 7; x++)
+                    pixels[y * 7 + x] = rows[y][x] == '#' ? new Color32(255, 255, 255, 255) : new Color32(255, 255, 255, 0);
+            sparkleTexture.SetPixels32(pixels);
+            sparkleTexture.Apply();
+            return sparkleTexture;
         }
     }
 }

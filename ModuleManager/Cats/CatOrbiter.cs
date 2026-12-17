@@ -78,18 +78,17 @@ namespace ModuleManager.Cats
                 TrailRenderer trail = gameObject.GetComponent<TrailRenderer>();
                 if (trail != null)
                 {
-                    trail.colorGradient = new Gradient() {alphaKeys = new GradientAlphaKey[3] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.7f), new GradientAlphaKey(0, 1)  }};
                     trail.startWidth *= scale;
-                    //trail.endWidth *= scale;
-                    trail.widthCurve = new AnimationCurve(new Keyframe(0, trail.startWidth ), new Keyframe(0.7f, trail.startWidth), new Keyframe(1, trail.startWidth * 0.9f));
+                    CatManager.ShapeTrail(trail);
                 }
 
-                // The rovers leave dust instead of a trail
-                ParticleSystem dust = gameObject.GetComponent<ParticleSystem>();
-                if (dust != null)
+                // The cats' sparkles and the rovers' dust, at the body's size
+                ParticleSystem particles = gameObject.GetComponent<ParticleSystem>();
+                if (particles != null)
                 {
-                    ParticleSystem.MainModule main = dust.main;
+                    ParticleSystem.MainModule main = particles.main;
                     main.startSizeMultiplier *= scale;
+                    main.startSpeedMultiplier *= scale;
                 }
 
                 //Mass = factor * 2E16;
