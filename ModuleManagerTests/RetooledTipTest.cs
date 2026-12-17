@@ -42,7 +42,7 @@ namespace ModuleManagerTests
         [Fact]
         public void Tips_AllNameKspRetooled()
         {
-            Assert.Equal(12, RetooledTip.Tips.Count);
+            Assert.Equal(22, RetooledTip.Tips.Count);
             Assert.All(RetooledTip.Tips, t => Assert.Contains("KSP Retooled", t));
         }
     }

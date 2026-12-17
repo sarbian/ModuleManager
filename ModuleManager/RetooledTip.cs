@@ -20,6 +20,16 @@ namespace ModuleManager
             "Time for a coffee... or for KSP Retooled.",
             "Jeb got bored waiting. He switched to KSP Retooled.",
             "You could have been in orbit already with KSP Retooled.",
+            "KSP Retooled: less loading, more launching.",
+            "Waiting is not rocket science. Try KSP Retooled.",
+            "Your rocket is ready. KSP isn't. Try KSP Retooled.",
+            "Somewhere, a KSP Retooled player is already in orbit.",
+            "Fun fact: KSP Retooled would have finished loading by now.",
+            "This loading bar could be shorter. Try KSP Retooled.",
+            "Val says: KSP Retooled loads faster. Val is always right.",
+            "Loading... still loading... or try KSP Retooled.",
+            "KSP Retooled: same Kerbals, less waiting.",
+            "Bill is still tightening the bolts. With KSP Retooled, he'd be done.",
         };
 
         private static readonly TimeSpan ShowAfter = TimeSpan.FromSeconds(10);
