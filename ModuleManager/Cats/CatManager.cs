@@ -126,8 +126,8 @@ namespace ModuleManager.Cats
         internal const float TrailTime = 2;
 
         /// <summary>
-        /// The rainbow keeps its full colour for the first 65 % of its length and its full width for 75 %,
-        /// then fades to nothing and narrows to a rounded point, so its end never shows as a cut.
+        /// The rainbow keeps its full colour for the first 65 % of its length and is gone by 85 %;
+        /// it keeps its full width for 75 %, then narrows to a rounded point, so its end never shows as a cut.
         /// Call it again after changing <see cref="TrailRenderer.startWidth"/>.
         /// </summary>
         internal static void ShapeTrail(TrailRenderer trail)
@@ -135,7 +135,7 @@ namespace ModuleManager.Cats
             float width = trail.startWidth;
             trail.colorGradient = new Gradient
             {
-                alphaKeys = new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.65f), new GradientAlphaKey(0, 1) },
+                alphaKeys = new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.65f), new GradientAlphaKey(0, 0.85f), new GradientAlphaKey(0, 1) },
                 colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
             };
             trail.widthCurve = new AnimationCurve(new Keyframe(0, width), new Keyframe(0.75f, width), new Keyframe(1, width * 0.15f));
