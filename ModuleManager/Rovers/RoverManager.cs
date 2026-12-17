@@ -66,6 +66,73 @@ namespace ModuleManager.Rovers
             return rover;
         }
 
+        /// <summary>Rust-coloured dust specks kicked up at the rear wheels; they stay where they fall and fade in about a second.</summary>
+        internal static void AddDust(GameObject rover)
+        {
+            ParticleSystem dust = rover.AddComponent<ParticleSystem>();
+            dust.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            ParticleSystem.MainModule main = dust.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.scalingMode = ParticleSystemScalingMode.Shape;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.7f, 1.2f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0, 12 * Scale * worldPerPixel);
+            main.startSize = 2 * Scale * worldPerPixel;
+            main.startColor = (Color)DustColor;
+            main.gravityModifier = 0;
+            main.maxParticles = 200;
+
+            ParticleSystem.EmissionModule emission = dust.emission;
+            emission.rateOverTime = 25;
+
+            // In the sprite's own units (100 px per unit, centre pivot): the rear wheel, at the ground
+            ParticleSystem.ShapeModule shape = dust.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.position = new Vector3((6 - Width / 2f) / 100f, (Height / 2f - 38) / 100f, 0);
+            shape.scale = new Vector3(0.08f, 0.02f, 0);
+            shape.randomDirectionAmount = 1;
+
+            ParticleSystem.ColorOverLifetimeModule fade = dust.colorOverLifetime;
+            fade.enabled = true;
+            fade.color = new Gradient
+            {
+                alphaKeys = new[] { new GradientAlphaKey(0.9f, 0), new GradientAlphaKey(0, 1) },
+                colorKeys = new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+            };
+
+            ParticleSystemRenderer renderer = rover.GetComponent<ParticleSystemRenderer>();
+            renderer.material = new Material(Shader.Find("Legacy Shaders/Particles/Alpha Blended")) { mainTexture = DustTexture() };
+            renderer.sortingOrder = 1;
+
+            dust.Play();
+        }
+
+        private static readonly Color32 DustColor = new Color32(186, 120, 78, 255);
+
+        private static Texture2D dustTexture;
+
+        private static Texture2D DustTexture()
+        {
+            if (dustTexture != null)
+                return dustTexture;
+            dustTexture = new Texture2D(2, 2, TextureFormat.ARGB32, false) { filterMode = FilterMode.Point };
+            Color32 white = Color.white;
+            dustTexture.SetPixels32(new[] { white, white, white, white });
+            dustTexture.Apply();
+            return dustTexture;
+        }
+
+        /// <summary>-nrovers: the cat swarm, flown by rovers that leave dust.</summary>
+        public static void LaunchRovers()
+        {
+            CatManager.LaunchSwarm(() =>
+            {
+                GameObject rover = MakeRover("Rover");
+                AddDust(rover);
+                return rover;
+            });
+        }
+
         /// <summary>Opportunity day: one rover drives across the bottom of the screen, above MM's text.</summary>
         public static void LaunchCrossing()
         {

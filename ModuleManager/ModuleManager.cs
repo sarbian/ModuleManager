@@ -186,6 +186,8 @@ namespace ModuleManager
 
             canvas = LoadingScreen.Instance.GetComponentInChildren<Canvas>();
 
+            if (modes.NRovers)
+                RoverManager.LaunchRovers();
             if (modes.Crossing)
                 RoverManager.LaunchCrossing();
 

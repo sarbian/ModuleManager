@@ -20,15 +20,22 @@ namespace ModuleManager.Cats
         public static void LaunchCats()
         {
             InitCats();
+            LaunchSwarm(() => LaunchCat(scale));
+        }
 
-            GameObject catSun = LaunchCat(scale);
+        /// <summary>A sun, 6 to 9 planets orbiting it, and 0 to 3 moons around each planet, all made by <paramref name="make"/>.</summary>
+        public static void LaunchSwarm(Func<GameObject> make)
+        {
+            Physics2D.gravity = Vector2.zero;
+
+            GameObject catSun = make();
             CatOrbiter catSunOrbiter = catSun.AddComponent<CatOrbiter>();
             catSunOrbiter.Init(null, 0);
 
             int cats = UnityEngine.Random.Range(6, 10);
             for (int i = 0; i < cats; i++)
             {
-                GameObject cat = LaunchCat(scale);
+                GameObject cat = make();
                 CatOrbiter catOrbiter = cat.AddComponent<CatOrbiter>();
                 catOrbiter.Init(catSunOrbiter, Screen.height * 0.5f);
 
@@ -36,7 +43,7 @@ namespace ModuleManager.Cats
 
                 for (int j = 0; j < moons; j++)
                 {
-                    GameObject catMoon = LaunchCat(scale);
+                    GameObject catMoon = make();
                     CatOrbiter catMoonOrbiter = catMoon.AddComponent<CatOrbiter>();
                     catMoonOrbiter.Init(catOrbiter, Screen.height * 0.06f);
                 }
