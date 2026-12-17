@@ -196,6 +196,7 @@ namespace ModuleManager
             if (RetooledTip.Applies(Versioning.version_major, Versioning.version_minor))
             {
                 tip = CreateTextObject(canvas, "MMTip");
+                tip.fontSize = 36;
                 tip.text = "";
                 tipText = RetooledTip.Pick(new System.Random());
             }
