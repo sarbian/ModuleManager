@@ -136,7 +136,9 @@ namespace ModuleManager.Rovers
         /// <summary>Opportunity day: one rover drives across the bottom of the screen, above MM's text.</summary>
         public static void LaunchCrossing()
         {
-            MakeRover("OpportunityRover").AddComponent<RoverCrosser>();
+            GameObject rover = MakeRover("OpportunityRover");
+            AddDust(rover);
+            rover.AddComponent<RoverCrosser>();
         }
     }
 }
