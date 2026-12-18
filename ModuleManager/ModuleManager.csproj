@@ -27,6 +27,7 @@
     <Reference Include="UnityEngine.CoreModule" Private="false" />
     <Reference Include="UnityEngine.ImageConversionModule" Private="false" />
     <Reference Include="UnityEngine.InputLegacyModule" Private="false" />
+    <Reference Include="UnityEngine.ParticleSystemModule" Private="false" />
     <Reference Include="UnityEngine.Physics2DModule" Private="false" />
     <Reference Include="UnityEngine.TextRenderingModule" Private="false" />
     <Reference Include="UnityEngine.UI" Private="false" />

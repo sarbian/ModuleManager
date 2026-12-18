@@ -169,5 +169,11 @@ namespace ModuleManager.Properties {
             }
         }
 
+        internal static byte[] rover1 => (byte[])ResourceManager.GetObject("rover-1", resourceCulture);
+        internal static byte[] rover2 => (byte[])ResourceManager.GetObject("rover-2", resourceCulture);
+        internal static byte[] rover3 => (byte[])ResourceManager.GetObject("rover-3", resourceCulture);
+        internal static byte[] rover4 => (byte[])ResourceManager.GetObject("rover-4", resourceCulture);
+        internal static byte[] mars => (byte[])ResourceManager.GetObject("mars", resourceCulture);
+
     }
 }

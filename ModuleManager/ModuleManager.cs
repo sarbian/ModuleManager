@@ -12,6 +12,7 @@ using Debug = UnityEngine.Debug;
 using ModuleManager.Cats;
 using ModuleManager.Extensions;
 using ModuleManager.Logging;
+using ModuleManager.Rovers;
 using ModuleManager.UnityLogHandle;
 
 namespace ModuleManager
@@ -29,8 +30,7 @@ namespace ModuleManager
         //private Texture2D tex;
         //private Texture2D tex2;
 
-        private bool nyan = false;
-        private bool nCats = false;
+        private LoadingModes modes;
         public static bool dumpPostPatch = false;
         public static bool DontCopyLogs { get; private set; } = false;
 
@@ -141,13 +141,7 @@ namespace ModuleManager
                 }
             }
 
-            bool foolsDay = (DateTime.Now.Month == 4 && DateTime.Now.Day == 1);
-            bool catDay = (DateTime.Now.Month == 2 && DateTime.Now.Day == 22);
-            nyan = foolsDay
-                || Environment.GetCommandLineArgs().Contains("-nyan-nyan");
-
-            nCats = catDay
-                || Environment.GetCommandLineArgs().Contains("-ncats");
+            modes = RoverSchedule.Modes(DateTime.Now, Environment.GetCommandLineArgs());
 
             dumpPostPatch = Environment.GetCommandLineArgs().Contains("-mm-dump");
 
@@ -159,21 +153,68 @@ namespace ModuleManager
         private TextMeshProUGUI status;
         private TextMeshProUGUI errors;
         private TextMeshProUGUI warning;
+        private TextMeshProUGUI tip;
+        private string tipText;
+        private Canvas canvas;
+
+        /// <summary>Top of MM's loading-screen text, in screen pixels from the bottom. Updated every frame.</summary>
+        public static float TextTopScreenY { get; private set; }
+
+        private void UpdateTextTop(float offsetY)
+        {
+            if (canvas == null)
+                return;
+            Vector3 top = canvas.transform.TransformPoint(new Vector3(0, offsetY));
+            foreach (TextMeshProUGUI text in new[] { warning, status, errors, tip })
+            {
+                if (text != null && text.text.Length > 0)
+                {
+                    Vector3 textTop = text.transform.TransformPoint(new Vector3(0, text.textBounds.max.y));
+                    if (textTop.y > top.y)
+                        top = textTop;
+                }
+            }
+            Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            TextTopScreenY = RectTransformUtility.WorldToScreenPoint(camera, top).y;
+        }
 
         [SuppressMessage("Code Quality", "IDE0051", Justification = "Called by Unity")]
         private void Start()
         {
-            if (nCats)
+            if (modes.NCats)
                 CatManager.LaunchCats();
-            else if (nyan)
+            else if (modes.Nyan)
                 CatManager.LaunchCat();
 
-            Canvas canvas = LoadingScreen.Instance.GetComponentInChildren<Canvas>();
+            canvas = LoadingScreen.Instance.GetComponentInChildren<Canvas>();
 
             status = CreateTextObject(canvas, "MMStatus");
             errors = CreateTextObject(canvas, "MMErrors");
             warning = CreateTextObject(canvas, "MMWarning");
             warning.text = "";
+
+            if (RetooledTip.Applies(Versioning.version_major, Versioning.version_minor, Environment.GetCommandLineArgs()))
+            {
+                tip = CreateTextObject(canvas, "MMTip");
+                tip.fontSize = 36;
+                tip.text = "";
+                tipText = RetooledTip.Pick(new System.Random());
+            }
+
+            // A fun extra: nothing in it may keep MM's own loading text from showing
+            try
+            {
+                if (modes.NRovers)
+                    RoverManager.LaunchRovers();
+                if (modes.Crossing)
+                    RoverManager.LaunchCrossing();
+                if (modes.AnyAnimation)
+                    CreateAnimationCredit(canvas);
+            }
+            catch (Exception e)
+            {
+                Log("Rover animation failed: " + e);
+            }
 
             //if (Versioning.version_major == 1 && Versioning.version_minor == 0 && Versioning.Revision == 5 && Versioning.BuildID == 1024)
             //{
@@ -212,6 +253,18 @@ namespace ModuleManager
             statusGameObject.transform.SetParent(canvas.transform);
 
             return text;
+        }
+
+        /// <summary>"Animation by ModuleManager" in the loading screen's lower left corner, while one of MM's animations runs.</summary>
+        private void CreateAnimationCredit(Canvas canvas)
+        {
+            TextMeshProUGUI credit = CreateTextObject(canvas, "MMAnimationCredit");
+            credit.text = "Animation by\nModuleManager";
+            credit.alignment = TextAlignmentOptions.BottomLeft;
+            credit.rectTransform.anchorMin = Vector2.zero;
+            credit.rectTransform.anchorMax = Vector2.zero;
+            credit.rectTransform.pivot = Vector2.zero;
+            credit.rectTransform.anchoredPosition = new Vector2(10, 10);
         }
 
         // Unsubscribe from events when the behavior dies
@@ -307,7 +360,19 @@ namespace ModuleManager
                     offsetY += h;
                     errors.transform.localPosition = new Vector3(0, offsetY);
                 }
+
+                if (tip)
+                {
+                    // The tip holds its place from the start, hidden until it shows, so the rover above it doesn't jump
+                    tip.text = tipText;
+                    tip.alpha = RetooledTip.ShowNow(totalTime.Elapsed) ? 1 : 0;
+                    h = tip.textBounds.size.y;
+                    offsetY += h;
+                    tip.transform.localPosition = new Vector3(0, offsetY);
+                }
             }
+
+            UpdateTextTop(offsetY);
         }
 
         #region GUI stuff.

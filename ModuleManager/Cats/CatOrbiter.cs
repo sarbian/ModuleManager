@@ -21,6 +21,9 @@ namespace ModuleManager.Cats
         private Vector2d force;
         private float scale = 1;
 
+        /// <summary>A planet keeps its north up; the cats and rovers turn to face where they fly.</summary>
+        public bool Upright;
+
         private const double G = 6.67408E-11;
 
         public double Mass
@@ -73,10 +76,20 @@ namespace ModuleManager.Cats
 
                 transform.localScale *= scale;
                 TrailRenderer trail = gameObject.GetComponent<TrailRenderer>();
-                trail.colorGradient = new Gradient() {alphaKeys = new GradientAlphaKey[3] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.7f), new GradientAlphaKey(0, 1)  }};
-                trail.startWidth *= scale;
-                //trail.endWidth *= scale;
-                trail.widthCurve = new AnimationCurve(new Keyframe(0, trail.startWidth ), new Keyframe(0.7f, trail.startWidth), new Keyframe(1, trail.startWidth * 0.9f));
+                if (trail != null)
+                {
+                    trail.startWidth *= scale;
+                    CatManager.ShapeTrail(trail);
+                }
+
+                // The cats' sparkles and the rovers' dust, at the body's size
+                ParticleSystem particles = gameObject.GetComponent<ParticleSystem>();
+                if (particles != null)
+                {
+                    ParticleSystem.MainModule main = particles.main;
+                    main.startSizeMultiplier *= scale;
+                    main.startSpeedMultiplier *= scale;
+                }
 
                 //Mass = factor * 2E16;
 
@@ -132,6 +145,8 @@ namespace ModuleManager.Cats
 
             rb.MovePosition(new Vector2((float)pos.x, (float)pos.y));
 
+            if (Upright)
+                return;
             double angle = Math.Atan2(vel.y, vel.x) * Mathf.Rad2Deg;
             rb.MoveRotation((float)angle);
         }
