@@ -153,8 +153,6 @@ namespace ModuleManager
         private TextMeshProUGUI status;
         private TextMeshProUGUI errors;
         private TextMeshProUGUI warning;
-        private TextMeshProUGUI tip;
-        private string tipText;
         private Canvas canvas;
 
         /// <summary>Top of MM's loading-screen text, in screen pixels from the bottom. Updated every frame.</summary>
@@ -165,7 +163,7 @@ namespace ModuleManager
             if (canvas == null)
                 return;
             Vector3 top = canvas.transform.TransformPoint(new Vector3(0, offsetY));
-            foreach (TextMeshProUGUI text in new[] { warning, status, errors, tip })
+            foreach (TextMeshProUGUI text in new[] { warning, status, errors })
             {
                 if (text != null && text.text.Length > 0)
                 {
@@ -192,14 +190,6 @@ namespace ModuleManager
             errors = CreateTextObject(canvas, "MMErrors");
             warning = CreateTextObject(canvas, "MMWarning");
             warning.text = "";
-
-            if (RetooledTip.Applies(Versioning.version_major, Versioning.version_minor, Environment.GetCommandLineArgs()))
-            {
-                tip = CreateTextObject(canvas, "MMTip");
-                tip.fontSize = 36;
-                tip.text = "";
-                tipText = RetooledTip.Pick(new System.Random());
-            }
 
             // A fun extra: nothing in it may keep MM's own loading text from showing
             try
@@ -359,16 +349,6 @@ namespace ModuleManager
                     h = errors.text.Length > 0 ? errors.textBounds.size.y : 0;
                     offsetY += h;
                     errors.transform.localPosition = new Vector3(0, offsetY);
-                }
-
-                if (tip)
-                {
-                    // The tip holds its place from the start, hidden until it shows, so the rover above it doesn't jump
-                    tip.text = tipText;
-                    tip.alpha = RetooledTip.ShowNow(totalTime.Elapsed) ? 1 : 0;
-                    h = tip.textBounds.size.y;
-                    offsetY += h;
-                    tip.transform.localPosition = new Vector3(0, offsetY);
                 }
             }
 
